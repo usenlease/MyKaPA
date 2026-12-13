@@ -1,20 +1,20 @@
 # myKAPA
 
-AI beauty, grooming and style companion. Cloudflare Worker deployment pending.
-
+AI beauty, grooming and style companion.
 
 ## MyKaPA Control Room
 
-The protected traffic dashboard is available at `/control-room` after deployment.
+The protected traffic dashboard is available at `/control-room` after deployment. This implementation uses Cloudflare D1 rather than Analytics Engine.
 
-### Cloudflare setup
+### Required Cloudflare setup
 
-1. In Workers & Pages, open the `mykapa` Worker and create the Analytics Engine dataset named `mykapa_traffic` if it is not created automatically on first write.
-2. Add these Worker secrets:
-   - `CONTROL_ROOM_USER`: administrator login name.
-   - `CONTROL_ROOM_PASSWORD`: a long, unique password.
-   - `CF_ACCOUNT_ID`: Cloudflare account ID.
-   - `CF_API_TOKEN`: API token with permission to read Analytics Engine data for this account.
-3. Deploy the Worker from this branch after reviewing and merging the pull request.
+1. In Cloudflare, open **Storage & databases → D1 SQL Database** and create a database named `mykapa-traffic`.
+2. Open the database and copy its database ID.
+3. In **Workers & Pages → mykapa → Settings → Bindings**, add a D1 database binding:
+   - Variable name: `MYKAPA_DB`
+   - Database: `mykapa-traffic`
+4. Apply the SQL in `migrations/0001_page_views.sql` to the new database using the D1 Console's SQL query editor.
+5. Add Worker secrets `CONTROL_ROOM_USER` and `CONTROL_ROOM_PASSWORD` for administrator login.
+6. Deploy the Worker after the binding and secrets are saved.
 
-The Worker records page views for public pages and stores the page path, country code and referrer. The dashboard reports page views, top pages and countries. It does not identify unique people. Analytics starts accumulating after this version is deployed; historical traffic is not backfilled.
+The Worker records page path, country code, referrer and timestamp. The dashboard reports page views, daily activity, top pages and countries for 7/30/90-day windows. It does not identify unique people. Data collection begins after deployment; historical traffic is not backfilled.

@@ -4,3 +4,7 @@ compatibility_date = "2026-11-01"
 
 [vars]
 OPENAI_MODEL = "gpt-4o-mini"
+
+[[analytics_engine_datasets]]
+binding = "MYKAPA_ANALYTICS"
+dataset = "mykapa_traffic"
